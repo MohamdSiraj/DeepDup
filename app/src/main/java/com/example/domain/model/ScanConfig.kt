@@ -5,6 +5,7 @@ enum class FileTypeFilter {
 }
 
 data class ScanConfig(
+    val mode: ScanMode = ScanMode.FOLDER,
     val includeHiddenFiles: Boolean = false,      // files starting with "."
     val minFileSizeBytes: Long = 1024L,           // default skip tiny files (< 1KB) to optimize scan
     val maxFileSizeBytes: Long = Long.MAX_VALUE,  // no upper limit by default
@@ -16,3 +17,4 @@ data class ScanConfig(
         val DEFAULT = ScanConfig()
     }
 }
+

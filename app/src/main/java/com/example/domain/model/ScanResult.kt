@@ -8,6 +8,7 @@ data class ScanResult(
     val totalDuplicatesFound: Int,
     val totalReclaimableBytes: Long,
     val scanDurationMs: Long,
-    val scannedUri: Uri,
+    val scannedUri: Uri?,
     val timestamp: Long = System.currentTimeMillis()
 )
+

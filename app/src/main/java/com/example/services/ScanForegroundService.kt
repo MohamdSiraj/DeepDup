@@ -30,6 +30,9 @@ class ScanForegroundService : Service() {
         const val ACTION_START_SCAN = "com.example.action.START_SCAN"
         const val ACTION_CANCEL_SCAN = "com.example.action.CANCEL_SCAN"
         const val EXTRA_FOLDER_URI = "com.example.extra.FOLDER_URI"
+        const val EXTRA_SCAN_MODE = "com.example.extra.SCAN_MODE"
+        const val EXTRA_ENABLE_PARANOID = "com.example.extra.ENABLE_PARANOID"
+        const val EXTRA_FILE_TYPES = "com.example.extra.FILE_TYPES"
         
         // Single static observer of the active scan progress from the Service to the ViewModel
         private val _scanProgressFlow = MutableSharedFlow<ScanProgress>(replay = 1)
@@ -51,21 +54,33 @@ class ScanForegroundService : Service() {
 
         // Manual dependency injection matching single container pattern
         val db = AppDatabase.getDatabase(this)
-        val dataSource = FileSystemDataSource(this)
+        val dataSource = com.example.data.datasource.FileSystemDataSource(this)
+        val mediaStoreDataSource = com.example.data.datasource.MediaStoreDataSource(this)
         val hashEngine = HashEngine(this)
-        findDuplicatesUseCase = FindDuplicatesUseCase(this, dataSource, hashEngine, db)
+        findDuplicatesUseCase = FindDuplicatesUseCase(this, dataSource, mediaStoreDataSource, hashEngine, db)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START_SCAN -> {
                 val uriString = intent.getStringExtra(EXTRA_FOLDER_URI)
-                if (uriString != null) {
-                    val folderUri = Uri.parse(uriString)
-                    startForegroundScan(folderUri)
-                } else {
-                    stopSelf()
-                }
+                val scanModeStr = intent.getStringExtra(EXTRA_SCAN_MODE) ?: "FOLDER"
+                val mode = if (scanModeStr == "FULL_STORAGE") com.example.domain.model.ScanMode.FULL_STORAGE else com.example.domain.model.ScanMode.FOLDER
+                
+                val paranoid = intent.getBooleanExtra(EXTRA_ENABLE_PARANOID, false)
+                val fileTypesList = intent.getStringArrayListExtra(EXTRA_FILE_TYPES)
+                val fileTypes = fileTypesList?.mapNotNull {
+                    try { com.example.domain.model.FileTypeFilter.valueOf(it) } catch(e: Exception) { null }
+                }?.toSet() ?: setOf(com.example.domain.model.FileTypeFilter.ALL)
+
+                val config = ScanConfig(
+                    mode = mode,
+                    enableByteVerification = paranoid,
+                    fileTypeFilters = fileTypes
+                )
+
+                val folderUri = uriString?.let { Uri.parse(it) }
+                startForegroundScan(folderUri, config)
             }
             ACTION_CANCEL_SCAN -> {
                 cancelScan()
@@ -74,7 +89,7 @@ class ScanForegroundService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun startForegroundScan(uri: Uri) {
+    private fun startForegroundScan(uri: Uri?, config: ScanConfig) {
         // Promote to Foreground Service immediately to protect scan execution
         val initialNotification = buildNotification("Initializing Scan...", 0, true)
         
@@ -90,7 +105,7 @@ class ScanForegroundService : Service() {
 
         scanJob?.cancel()
         scanJob = serviceScope.launch {
-            findDuplicatesUseCase.execute(uri, ScanConfig.DEFAULT).collect { progress ->
+            findDuplicatesUseCase.execute(uri, config).collect { progress ->
                 // Update stream flow for VM listening
                 _scanProgressFlow.emit(progress)
 

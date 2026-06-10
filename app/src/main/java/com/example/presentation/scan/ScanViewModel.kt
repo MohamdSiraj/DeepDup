@@ -72,15 +72,22 @@ class ScanViewModel(
     }
 
     /**
-     * Instigates folder duplicate examination via Foreground Service
+     * Instigates folder or full storage duplicate examination via Foreground Service
      */
-    fun startScan(folderUri: Uri) {
+    fun startScan(folderUri: Uri?, mode: ScanMode) {
         _selectedUris.value = emptySet()
         _uiState.value = ScanUiState.Scanning("Initializing DeepDupe Engine...", 0f, 0, 0, "", System.currentTimeMillis())
 
         val intent = Intent(context, ScanForegroundService::class.java).apply {
             action = ScanForegroundService.ACTION_START_SCAN
-            putExtra(ScanForegroundService.EXTRA_FOLDER_URI, folderUri.toString())
+            if (folderUri != null) {
+                putExtra(ScanForegroundService.EXTRA_FOLDER_URI, folderUri.toString())
+            }
+            putExtra(ScanForegroundService.EXTRA_SCAN_MODE, mode.name)
+            putExtra(ScanForegroundService.EXTRA_ENABLE_PARANOID, _scanConfig.value.enableByteVerification)
+            
+            val fileTypes = _scanConfig.value.fileTypeFilters.map { it.name }
+            putStringArrayListExtra(ScanForegroundService.EXTRA_FILE_TYPES, ArrayList(fileTypes))
         }
         context.startService(intent)
     }

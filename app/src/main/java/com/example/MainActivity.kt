@@ -1,6 +1,7 @@
 package com.example
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -12,10 +13,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import com.example.core.hashing.HashEngine
+import com.example.core.locale.LocaleManager
 import com.example.data.cache.AppDatabase
 import com.example.data.datasource.FileSystemDataSource
 import com.example.domain.usecase.DeleteFilesUseCase
@@ -35,6 +42,11 @@ class MainActivity : ComponentActivity() {
         // Permission result handled gracefully; service notification adapts
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        val localeManager = LocaleManager(newBase)
+        super.attachBaseContext(localeManager.applyLocale(newBase, localeManager.getLanguage()))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -42,8 +54,9 @@ class MainActivity : ComponentActivity() {
         // Core Dependency Assembly (Surgical Constructor Injection)
         val db = AppDatabase.getDatabase(this)
         val dataSource = FileSystemDataSource(this)
+        val mediaStoreDataSource = com.example.data.datasource.MediaStoreDataSource(this)
         val hashEngine = HashEngine(this)
-        val findDuplicatesUseCase = FindDuplicatesUseCase(this, dataSource, hashEngine, db)
+        val findDuplicatesUseCase = FindDuplicatesUseCase(this, dataSource, mediaStoreDataSource, hashEngine, db)
         val deleteFilesUseCase = DeleteFilesUseCase(this)
 
         // Instantiate ViewModel with clean custom factory
@@ -54,10 +67,17 @@ class MainActivity : ComponentActivity() {
         requestNotificationsPermission()
 
         setContent {
-            MyApplicationTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    BoxWithPadding(modifier = Modifier.padding(innerPadding)) {
-                        MainLayout(viewModel = viewModel)
+            val context = LocalContext.current
+            val localeManager = remember { LocaleManager(context) }
+            val isArabic = localeManager.getLanguage() == "ar"
+            val layoutDirection = if (isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr
+
+            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                MyApplicationTheme {
+                    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                        BoxWithPadding(modifier = Modifier.padding(innerPadding)) {
+                            MainLayout(viewModel = viewModel)
+                        }
                     }
                 }
             }

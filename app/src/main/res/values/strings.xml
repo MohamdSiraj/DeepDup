@@ -1,3 +1,114 @@
 <resources>
+    <!-- App Identity -->
     <string name="app_name">DeepDupe</string>
+    <string name="app_tagline">Find duplicate files with precision</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">DeepDupe</string>
+    <string name="home_subtitle">Choose a scan method</string>
+    <string name="btn_scan_folder">Scan a Specific Folder</string>
+    <string name="btn_scan_full_storage">Scan Full Storage</string>
+    <string name="home_folder_description">Pick a folder to search for duplicate files inside it</string>
+    <string name="home_full_storage_description">Find all duplicate files across your entire device storage</string>
+    <string name="recent_scans">Recent Scans</string>
+    <string name="no_recent_scans">No recent scans</string>
+
+    <!-- Scan Screen -->
+    <string name="scanning_title">Scanning…</string>
+    <string name="scan_phase_collecting">Discovering files…</string>
+    <string name="scan_phase_partial">Partial content analysis…</string>
+    <string name="scan_phase_full">Full content analysis…</string>
+    <string name="scan_files_discovered">%1$s files discovered</string>
+    <string name="scan_candidates">%1$s candidates</string>
+    <string name="scan_current_file">Current: %1$s</string>
+    <string name="scan_speed">Speed: %1$s files/sec</string>
+    <string name="scan_elapsed">Elapsed: %1$s</string>
+    <string name="scan_eta">ETA: %1$s</string>
+    <string name="scan_phase_label">Phase %1$d of %2$d</string>
+    <string name="btn_cancel_scan">Cancel Scan</string>
+    <string name="scanning_full_storage">Full Storage Scan</string>
+
+    <!-- Results Screen -->
+    <string name="results_title">Scan Results</string>
+    <string name="results_groups_found">%1$d duplicate groups found</string>
+    <string name="results_reclaimable">%1$s recoverable</string>
+    <string name="results_no_duplicates">No duplicates found 🎉</string>
+    <string name="results_no_duplicates_sub">Your storage is clean in this scope</string>
+    <string name="results_scanned_count">%1$s files scanned</string>
+    <string name="group_label">Group %1$d</string>
+    <string name="group_copies">%1$d copies — %2$s</string>
+    <string name="file_location">Location: %1$s</string>
+    <string name="file_date">Date: %1$s</string>
+    <string name="btn_keep_oldest">Keep Oldest</string>
+    <string name="btn_keep_newest">Keep Newest</string>
+    <string name="btn_auto_select">Auto-Select</string>
+    <string name="btn_delete_selected">Delete Selected (%1$s)</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_by_size">Size</string>
+    <string name="sort_by_count">Count</string>
+    <string name="sort_by_date">Date</string>
+    <string name="select_all">Select All</string>
+    <string name="deselect_all">Deselect All</string>
+
+    <!-- Delete Confirmation -->
+    <string name="delete_confirm_title">Confirm Deletion</string>
+    <string name="delete_confirm_message">%1$d files totaling %2$s will be permanently deleted. This cannot be undone.</string>
+    <string name="delete_confirm_warning">⚠️ Make sure you don\'t need these files before deleting</string>
+    <string name="btn_confirm_delete">Delete Permanently</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="delete_success">%1$d files deleted — %2$s saved</string>
+    <string name="delete_partial_fail">%1$d deleted, %2$d failed</string>
+
+    <!-- Permissions -->
+    <string name="permission_storage_title">Storage Access Required</string>
+    <string name="permission_storage_body">DeepDupe needs read access to find duplicate files. Nothing will be deleted without your explicit confirmation.</string>
+    <string name="permission_storage_body_full">To scan full storage, DeepDupe needs access to your images, videos, and audio files.</string>
+    <string name="btn_grant_permission">Grant Permission</string>
+    <string name="permission_denied_title">Permission Denied</string>
+    <string name="permission_denied_body">Scanning is not possible without read permission. Please grant it in App Settings.</string>
+    <string name="btn_open_settings">Open Settings</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ar">العربية</string>
+    <string name="settings_include_hidden">Include hidden files</string>
+    <string name="settings_min_size">Minimum file size</string>
+    <string name="settings_file_types">File types</string>
+    <string name="settings_images">Images</string>
+    <string name="settings_videos">Videos</string>
+    <string name="settings_audio">Audio</string>
+    <string name="settings_documents">Documents</string>
+    <string name="settings_apks">APK files</string>
+    <string name="settings_paranoid_mode">Full verification mode</string>
+    <string name="settings_paranoid_desc">Byte-by-byte verification — slower but 100% accurate</string>
+
+    <!-- Errors -->
+    <string name="error_scan_failed">Scan failed: %1$s</string>
+    <string name="error_file_unreadable">Some files could not be read</string>
+    <string name="error_permission_revoked">Storage permission was revoked. Please grant again.</string>
+    <string name="error_storage_unavailable">External storage is unavailable</string>
+
+    <!-- File Sizes -->
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s KB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+
+    <!-- Scan History -->
+    <string name="history_folder_scan">Folder scan</string>
+    <string name="history_full_scan">Full scan</string>
+    <string name="history_ago_minutes">%1$d min ago</string>
+    <string name="history_ago_hours">%1$d hr ago</string>
+    <string name="history_ago_days">%1$d days ago</string>
+
+    <!-- Accessibility -->
+    <string name="cd_file_icon">File icon</string>
+    <string name="cd_folder_icon">Folder icon</string>
+    <string name="cd_delete_file">Delete file %1$s</string>
+    <string name="cd_select_file">Select file %1$s</string>
+    <string name="cd_scan_progress">Scan progress %1$d percent</string>
+    <string name="cd_settings_button">Open settings</string>
+    <string name="cd_back_button">Go back</string>
 </resources>

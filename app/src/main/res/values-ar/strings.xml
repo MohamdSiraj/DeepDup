@@ -1,0 +1,114 @@
+<resources>
+    <!-- App Identity -->
+    <string name="app_name">DeepDupe</string>
+    <string name="app_tagline">اكتشف الملفات المكررة بدقة تامة</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">ديب ديوب</string>
+    <string name="home_subtitle">اختر طريقة الفحص</string>
+    <string name="btn_scan_folder">فحص مجلد محدد</string>
+    <string name="btn_scan_full_storage">فحص التخزين كاملاً</string>
+    <string name="home_folder_description">اختر مجلداً معيناً للبحث عن الملفات المكررة بداخله</string>
+    <string name="home_full_storage_description">ابحث عن جميع الملفات المكررة في كامل ذاكرة الجهاز</string>
+    <string name="recent_scans">عمليات الفحص الأخيرة</string>
+    <string name="no_recent_scans">لا توجد عمليات فحص سابقة</string>
+
+    <!-- Scan Screen -->
+    <string name="scanning_title">جارٍ الفحص…</string>
+    <string name="scan_phase_collecting">اكتشاف الملفات…</string>
+    <string name="scan_phase_partial">تحليل جزئي للمحتوى…</string>
+    <string name="scan_phase_full">تحليل كامل للمحتوى…</string>
+    <string name="scan_files_discovered">ملف مُكتشَف %1$s</string>
+    <string name="scan_candidates">مرشح للمقارنة %1$s</string>
+    <string name="scan_current_file">الملف الحالي: %1$s</string>
+    <string name="scan_speed">السرعة: %1$s ملف/ث</string>
+    <string name="scan_elapsed">الوقت المنقضي: %1$s</string>
+    <string name="scan_eta">الوقت المتبقي: %1$s</string>
+    <string name="scan_phase_label">المرحلة %1$d من %2$d</string>
+    <string name="btn_cancel_scan">إلغاء الفحص</string>
+    <string name="scanning_full_storage">فحص كامل التخزين</string>
+
+    <!-- Results Screen -->
+    <string name="results_title">نتائج الفحص</string>
+    <string name="results_groups_found">%1$d مجموعة مكررة</string>
+    <string name="results_reclaimable">%1$s قابلة للاسترجاع</string>
+    <string name="results_no_duplicates">لا توجد ملفات مكررة 🎉</string>
+    <string name="results_no_duplicates_sub">جهازك خالٍ من التكرار في هذا النطاق</string>
+    <string name="results_scanned_count">تم فحص %1$s ملف</string>
+    <string name="group_label">مجموعة %1$d</string>
+    <string name="group_copies">%1$d نسخ — %2$s</string>
+    <string name="file_location">الموقع: %1$s</string>
+    <string name="file_date">التاريخ: %1$s</string>
+    <string name="btn_keep_oldest">الاحتفاظ بالأقدم</string>
+    <string name="btn_keep_newest">الاحتفاظ بالأحدث</string>
+    <string name="btn_auto_select">تحديد تلقائي</string>
+    <string name="btn_delete_selected">حذف المحدد (%1$s)</string>
+    <string name="sort_by">ترتيب حسب</string>
+    <string name="sort_by_size">الحجم</string>
+    <string name="sort_by_count">العدد</string>
+    <string name="sort_by_date">التاريخ</string>
+    <string name="select_all">تحديد الكل</string>
+    <string name="deselect_all">إلغاء التحديد</string>
+
+    <!-- Delete Confirmation -->
+    <string name="delete_confirm_title">تأكيد الحذف</string>
+    <string name="delete_confirm_message">سيتم حذف %1$d ملف بحجم إجمالي %2$s. هذا الإجراء لا يمكن التراجع عنه.</string>
+    <string name="delete_confirm_warning">⚠️ تأكد أنك لا تحتاج هذه الملفات قبل الحذف</string>
+    <string name="btn_confirm_delete">حذف نهائياً</string>
+    <string name="btn_cancel">إلغاء</string>
+    <string name="delete_success">تم حذف %1$d ملف بنجاح — تم توفير %2$s</string>
+    <string name="delete_partial_fail">تم حذف %1$d ملف، فشل حذف %2$d ملف</string>
+
+    <!-- Permissions -->
+    <string name="permission_storage_title">إذن الوصول للتخزين</string>
+    <string name="permission_storage_body">يحتاج ديب ديوب صلاحية قراءة الملفات للبحث عن المكرر منها. لن يتم حذف أي ملف بدون إذنك الصريح.</string>
+    <string name="permission_storage_body_full">لفحص كامل التخزين، يحتاج التطبيق إذن الوصول إلى الصور والفيديو والملفات الصوتية.</string>
+    <string name="btn_grant_permission">منح الصلاحية</string>
+    <string name="permission_denied_title">تم رفض الصلاحية</string>
+    <string name="permission_denied_body">لا يمكن الفحص صلاحيات القراءة. يرجى منح الإذن من إعدادات التطبيق.</string>
+    <string name="btn_open_settings">فتح الإعدادات</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ar">العربية</string>
+    <string name="settings_include_hidden">تضمين الملفات المخفية</string>
+    <string name="settings_min_size">الحجم الأدنى للملف</string>
+    <string name="settings_file_types">أنواع الملفات</string>
+    <string name="settings_images">الصور</string>
+    <string name="settings_videos">الفيديو</string>
+    <string name="settings_audio">الصوتيات</string>
+    <string name="settings_documents">المستندات</string>
+    <string name="settings_apks">ملفات APK</string>
+    <string name="settings_paranoid_mode">وضع التحقق الكامل</string>
+    <string name="settings_paranoid_desc">التحقق بايت بايت — أبطأ لكن دقة 100%</string>
+
+    <!-- Errors -->
+    <string name="error_scan_failed">فشل الفحص: %1$s</string>
+    <string name="error_file_unreadable">تعذّر قراءة بعض الملفات</string>
+    <string name="error_permission_revoked">تم إلغاء صلاحية الوصول. يرجى المنح مجدداً.</string>
+    <string name="error_storage_unavailable">التخزين الخارجي غير متاح</string>
+
+    <!-- File Sizes (Arabic) -->
+    <string name="size_bytes">%1$s بايت</string>
+    <string name="size_kb">%1$s ك.ب</string>
+    <string name="size_mb">%1$s م.ب</string>
+    <string name="size_gb">%1$s ج.ب</string>
+
+    <!-- Scan History -->
+    <string name="history_folder_scan">فحص مجلد</string>
+    <string name="history_full_scan">فحص كامل</string>
+    <string name="history_ago_minutes">منذ %1$d دقيقة</string>
+    <string name="history_ago_hours">منذ %1$d ساعة</string>
+    <string name="history_ago_days">منذ %1$d يوم</string>
+
+    <!-- Accessibility -->
+    <string name="cd_file_icon">أيقونة الملف</string>
+    <string name="cd_folder_icon">أيقونة المجلد</string>
+    <string name="cd_delete_file">حذف الملف %1$s</string>
+    <string name="cd_select_file">تحديد الملف %1$s</string>
+    <string name="cd_scan_progress">تقدم الفحص %1$d بالمئة</string>
+    <string name="cd_settings_button">فتح الإعدادات</string>
+    <string name="cd_back_button">رجوع</string>
+</resources>

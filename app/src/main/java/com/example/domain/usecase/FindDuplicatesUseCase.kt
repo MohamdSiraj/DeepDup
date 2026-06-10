@@ -6,6 +6,7 @@ import com.example.core.hashing.HashEngine
 import com.example.data.cache.AppDatabase
 import com.example.data.cache.ScanHistoryEntity
 import com.example.data.datasource.FileSystemDataSource
+import com.example.data.datasource.MediaStoreDataSource
 import com.example.domain.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -17,18 +18,20 @@ import kotlinx.coroutines.withContext
 import java.io.InputStream
 import kotlin.system.measureTimeMillis
 
+
 class FindDuplicatesUseCase(
     private val context: Context,
     private val fileSystemDataSource: FileSystemDataSource,
+    private val mediaStoreDataSource: MediaStoreDataSource,
     private val hashEngine: HashEngine,
     private val appDatabase: AppDatabase
 ) {
 
     /**
      * Executes the multi-phase duplicate discovery pipeline using high-performance parallel Coroutines.
-     * Guaranteed zero UI thread blocks.
+     * Guaranteed zero UI thread blocks. Supports both targeted Folder mode and Full Storage mode.
      */
-    fun execute(rootUri: Uri, config: ScanConfig = ScanConfig.DEFAULT): Flow<ScanProgress> = channelFlow {
+    fun execute(rootUri: Uri?, config: ScanConfig = ScanConfig.DEFAULT): Flow<ScanProgress> = channelFlow {
         val startTime = System.currentTimeMillis()
         
         // Multi-threaded parallelism on IO Dispatcher matching hardware scale
@@ -38,10 +41,19 @@ class FindDuplicatesUseCase(
             // PHASE 1: Discovering files & Size Bucketing
             send(ScanProgress.Collecting)
             
-            // Collect all files matching our basic filters
+            // Collect all files matching our basic filters depending on Mode
             val allFilesResult = mutableListOf<ScannedFile>()
-            fileSystemDataSource.collectFiles(rootUri, config).collect { file ->
-                allFilesResult.add(file)
+            
+            if (config.mode == ScanMode.FULL_STORAGE) {
+                mediaStoreDataSource.collectAllStorageFiles(config).collect { file ->
+                    allFilesResult.add(file)
+                }
+            } else {
+                if (rootUri != null) {
+                    fileSystemDataSource.collectFiles(rootUri, config).collect { file ->
+                        allFilesResult.add(file)
+                    }
+                }
             }
 
             if (allFilesResult.isEmpty()) {
@@ -52,7 +64,7 @@ class FindDuplicatesUseCase(
                         totalDuplicatesFound = 0,
                         totalReclaimableBytes = 0L,
                         scanDurationMs = System.currentTimeMillis() - startTime,
-                        scannedUri = rootUri
+                        scannedUri = if (config.mode == ScanMode.FULL_STORAGE) null else rootUri
                     )
                 ))
                 return@channelFlow
@@ -77,7 +89,7 @@ class FindDuplicatesUseCase(
                         totalDuplicatesFound = 0,
                         totalReclaimableBytes = 0L,
                         scanDurationMs = System.currentTimeMillis() - startTime,
-                        scannedUri = rootUri
+                        scannedUri = if (config.mode == ScanMode.FULL_STORAGE) null else rootUri
                     )
                 ))
                 return@channelFlow
@@ -114,7 +126,7 @@ class FindDuplicatesUseCase(
                         totalDuplicatesFound = 0,
                         totalReclaimableBytes = 0L,
                         scanDurationMs = System.currentTimeMillis() - startTime,
-                        scannedUri = rootUri
+                        scannedUri = if (config.mode == ScanMode.FULL_STORAGE) null else rootUri
                     )
                 ))
                 return@channelFlow
@@ -166,15 +178,15 @@ class FindDuplicatesUseCase(
                 totalDuplicatesFound = totalDuplicates,
                 totalReclaimableBytes = totalReclaimable,
                 scanDurationMs = duration,
-                scannedUri = rootUri
+                scannedUri = if (config.mode == ScanMode.FULL_STORAGE) null else rootUri
             )
 
             // Persist search history to Local SQLite DB via ROOM
             withContext(dispatcher) {
                 appDatabase.scanHistoryDao().insert(
                     ScanHistoryEntity(
-                        folderUri = rootUri.toString(),
-                        folderName = getFolderNameFromUri(rootUri),
+                        folderUri = if (config.mode == ScanMode.FULL_STORAGE) "full_storage" else rootUri?.toString() ?: "",
+                        folderName = if (config.mode == ScanMode.FULL_STORAGE) "Full Storage" else rootUri?.let { getFolderNameFromUri(it) } ?: "Folder",
                         scanTimestamp = System.currentTimeMillis(),
                         totalFilesScanned = allFilesResult.size,
                         totalDuplicatesFound = totalDuplicates,
@@ -263,3 +275,4 @@ class FindDuplicatesUseCase(
         return totalRead
     }
 }
+

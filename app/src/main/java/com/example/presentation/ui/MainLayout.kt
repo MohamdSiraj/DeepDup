@@ -4,11 +4,14 @@ package com.example.presentation.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.content.pm.PackageManager
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,12 +33,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.example.R
 import com.example.data.cache.ScanHistoryEntity
 import com.example.domain.model.DuplicateGroup
 import com.example.domain.model.ScanConfig
@@ -79,7 +85,7 @@ fun MainLayout(viewModel: ScanViewModel) {
                         HomeScreen(
                             scanHistory = scanHistory,
                             config = config,
-                            onStartScan = { uri -> viewModel.startScan(uri) },
+                            onStartScan = { uri, mode -> viewModel.startScan(uri, mode) },
                             onUpdateConfig = { viewModel.updateConfig(it) },
                             onClearHistory = { viewModel.clearAllHistory() }
                         )
@@ -123,7 +129,7 @@ fun MainLayout(viewModel: ScanViewModel) {
 fun HomeScreen(
     scanHistory: List<ScanHistoryEntity>,
     config: ScanConfig,
-    onStartScan: (Uri) -> Unit,
+    onStartScan: (Uri?, com.example.domain.model.ScanMode) -> Unit,
     onUpdateConfig: (ScanConfig) -> Unit,
     onClearHistory: () -> Unit
 ) {
@@ -141,7 +147,30 @@ fun HomeScreen(
             } catch (e: Exception) {
                 // Ignore if platform does not support per-session persist check
             }
-            onStartScan(uri)
+            onStartScan(uri, com.example.domain.model.ScanMode.FOLDER)
+        }
+    }
+
+    // Storage permission launcher for Full Storage Scan
+    val requiredPermissions = remember {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(
+                android.Manifest.permission.READ_MEDIA_IMAGES,
+                android.Manifest.permission.READ_MEDIA_VIDEO,
+                android.Manifest.permission.READ_MEDIA_AUDIO
+            )
+        } else {
+            arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        if (results.values.all { it }) {
+            onStartScan(null, com.example.domain.model.ScanMode.FULL_STORAGE)
+        } else {
+            // Log fallback or grace
         }
     }
 
@@ -160,14 +189,14 @@ fun HomeScreen(
                 ) {
                     Column {
                         Text(
-                            text = "DeepDupe",
+                            text = stringResource(R.string.home_title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.primary,
                             letterSpacing = 1.sp
                         )
                         Text(
-                            text = "Professional Double-Check",
+                            text = stringResource(R.string.app_tagline),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -178,7 +207,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "Scan Settings",
+                            contentDescription = stringResource(R.string.cd_settings_button),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -192,62 +221,142 @@ fun HomeScreen(
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
         ) {
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Main CTA Folder Picker card
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f),
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                            )
-                        )
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(24.dp)
-                    )
-                    .clickable { launcher.launch(null) }
-                    .padding(24.dp)
-                    .testTag("select_folder_card"),
-                contentAlignment = Alignment.Center
+            // Choose Scan Mode Title
+            Text(
+                text = stringResource(R.string.home_subtitle),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
+            // Dual Scan Mode CTA Cards layout section
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                // Card 1: Specific Folder Scan
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(180.dp)
+                        .clickable { launcher.launch(null) }
+                        .testTag("select_folder_card"),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Folder,
-                        contentDescription = "Folder Icon",
-                        modifier = Modifier.size(72.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "Choose Directory to Scan",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Scans all deep files securely with absolute correctness",
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = { launcher.launch(null) },
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.testTag("select_folder_button")
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Select Folder")
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Folder,
+                                contentDescription = stringResource(R.string.cd_folder_icon),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = stringResource(R.string.btn_scan_folder),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(R.string.home_folder_description),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 10.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
+                // Card 2: Full Storage Scan
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(180.dp)
+                        .clickable {
+                            val hasAll = requiredPermissions.all {
+                                ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+                            }
+                            if (hasAll) {
+                                onStartScan(null, com.example.domain.model.ScanMode.FULL_STORAGE)
+                            } else {
+                                permissionLauncher.launch(requiredPermissions)
+                            }
+                        }
+                        .testTag("full_storage_card"),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.25f)
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Storage,
+                                contentDescription = "Storage Icon",
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = stringResource(R.string.btn_scan_full_storage),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(R.string.home_full_storage_description),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 10.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
@@ -279,7 +388,7 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Scan Target File Types",
+                                text = stringResource(R.string.settings_file_types),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -307,11 +416,11 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         listOf(
-                            com.example.domain.model.FileTypeFilter.ALL to "All Files",
-                            com.example.domain.model.FileTypeFilter.IMAGES to "Images",
-                            com.example.domain.model.FileTypeFilter.VIDEO to "Videos",
-                            com.example.domain.model.FileTypeFilter.AUDIO to "Audio",
-                            com.example.domain.model.FileTypeFilter.DOCUMENTS to "Documents",
+                            com.example.domain.model.FileTypeFilter.ALL to stringResource(R.string.sort_by_count),
+                            com.example.domain.model.FileTypeFilter.IMAGES to stringResource(R.string.settings_images),
+                            com.example.domain.model.FileTypeFilter.VIDEO to stringResource(R.string.settings_videos),
+                            com.example.domain.model.FileTypeFilter.AUDIO to stringResource(R.string.settings_audio),
+                            com.example.domain.model.FileTypeFilter.DOCUMENTS to stringResource(R.string.settings_documents),
                             com.example.domain.model.FileTypeFilter.ARCHIVES to "Archives"
                         ).forEach { (filter, label) ->
                             val isSelected = config.fileTypeFilters.contains(filter)
@@ -397,7 +506,7 @@ fun HomeScreen(
         AlertDialog(
             onDismissRequest = { showConfigDialog = false },
             title = {
-                Text("Search Configurations", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.settings_title), fontWeight = FontWeight.Bold)
             },
             text = {
                 Column {
@@ -407,8 +516,8 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Paranoid Mode", fontWeight = FontWeight.Bold)
-                            Text("Enables extra byte-by-byte match validation to protect files from hash exceptions.", fontSize = 11.sp, color = Color.Gray)
+                            Text(stringResource(R.string.settings_paranoid_mode), fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_paranoid_desc), fontSize = 11.sp, color = Color.Gray)
                         }
                         Switch(
                             checked = config.enableByteVerification,
@@ -425,7 +534,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Include Hidden Files", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_include_hidden), fontWeight = FontWeight.Bold)
                             Text("Index hidden files and folders that start with dot (e.g. .thumbnails).", fontSize = 11.sp, color = Color.Gray)
                         }
                         Switch(
@@ -438,7 +547,7 @@ fun HomeScreen(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Column {
-                        Text("Min File Size Filter", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.settings_min_size), fontWeight = FontWeight.Bold)
                         Text("Avoid analyzing tiny files like small logs to optimize operation speed.", fontSize = 11.sp, color = Color.Gray)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(
@@ -456,50 +565,45 @@ fun HomeScreen(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Column {
-                        Text("Filter by File Type", fontWeight = FontWeight.Bold)
-                        Text("Only scan specific categories to boost efficiency.", fontSize = 11.sp, color = Color.Gray)
+                        Text(stringResource(R.string.settings_language), fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            listOf(com.example.domain.model.FileTypeFilter.ALL, com.example.domain.model.FileTypeFilter.IMAGES, com.example.domain.model.FileTypeFilter.VIDEO).forEach { filter ->
-                                val isSelected = config.fileTypeFilters.contains(filter)
-                                FilterChip(
-                                    selected = isSelected,
-                                    onClick = {
-                                        val newFilters = toggleFileTypeFilters(config.fileTypeFilters, filter)
-                                        onUpdateConfig(config.copy(fileTypeFilters = newFilters))
-                                    },
-                                    label = { Text(filter.name, fontSize = 11.sp) },
-                                    modifier = Modifier.weight(1f).testTag("filter_chip_${filter.name}")
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            listOf(com.example.domain.model.FileTypeFilter.AUDIO, com.example.domain.model.FileTypeFilter.DOCUMENTS, com.example.domain.model.FileTypeFilter.ARCHIVES).forEach { filter ->
-                                val isSelected = config.fileTypeFilters.contains(filter)
-                                FilterChip(
-                                    selected = isSelected,
-                                    onClick = {
-                                        val newFilters = toggleFileTypeFilters(config.fileTypeFilters, filter)
-                                        onUpdateConfig(config.copy(fileTypeFilters = newFilters))
-                                    },
-                                    label = { Text(filter.name, fontSize = 11.sp) },
-                                    modifier = Modifier.weight(1f).testTag("filter_chip_${filter.name}")
-                                )
-                            }
+                            val localeManager = remember { com.example.core.locale.LocaleManager(context) }
+                            val currentLang = localeManager.getLanguage()
+                            
+                            FilterChip(
+                                selected = currentLang == "en",
+                                onClick = {
+                                    if (currentLang != "en") {
+                                        localeManager.setLanguage("en")
+                                        (context as? android.app.Activity)?.recreate()
+                                    }
+                                },
+                                label = { Text("English", fontSize = 11.sp) },
+                                modifier = Modifier.weight(1f).testTag("lang_en")
+                            )
+                            
+                            FilterChip(
+                                selected = currentLang == "ar",
+                                onClick = {
+                                    if (currentLang != "ar") {
+                                        localeManager.setLanguage("ar")
+                                        (context as? android.app.Activity)?.recreate()
+                                    }
+                                },
+                                label = { Text("العربية", fontSize = 11.sp) },
+                                modifier = Modifier.weight(1f).testTag("lang_ar")
+                            )
                         }
                     }
                 }
             },
             confirmButton = {
                 Button(onClick = { showConfigDialog = false }) {
-                    Text("Apply")
+                    Text(stringResource(R.string.btn_cancel))
                 }
             }
         )
