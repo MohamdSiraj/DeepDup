@@ -1,0 +1,6 @@
+{
+  "name": "DeepDupe",
+  "description": "A blazing-fast, byte-perfect local duplicate file finder with smart auto-selection and zero false positives.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
